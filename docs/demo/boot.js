@@ -273,6 +273,26 @@ async function seedHome() {
   localStorage.setItem(`project-path-${SAMPLE_ID}`, info.path);
 }
 
+function showCompactScriptFirst() {
+  const compact = matchMedia('(max-width: 767px), (max-width: 1023px) and (pointer: coarse)');
+  if (!compact.matches || !/^#\/editor\/[^/?]+(?:\?|$)/.test(location.hash)) {
+    return;
+  }
+
+  const root = document.querySelector('#root');
+  // At compact widths the native Agent dock overlays the script. Use its existing
+  // toggle once on launch so the visitor starts in the script editor.
+  const observer = new MutationObserver(() => {
+    const toggle = root.querySelector('button[aria-label="收起 Agent 面板"][aria-expanded="true"]');
+    if (!toggle) return;
+    observer.disconnect();
+    clearTimeout(timeout);
+    toggle.click();
+  });
+  const timeout = setTimeout(() => observer.disconnect(), 8000);
+  observer.observe(root, { childList: true, subtree: true });
+}
+
 export async function start(entry) {
   try {
     const response = await fetch(VERSION);
@@ -281,6 +301,7 @@ export async function start(entry) {
     await Promise.all([startWorker(), seedHome()]);
     installPreviewSocket(session);
     installBrowserIpc(browserCommands());
+    showCompactScriptFirst();
     await import(new URL(entry, import.meta.url).href);
   } catch (error) {
     document.querySelector('#root').textContent =

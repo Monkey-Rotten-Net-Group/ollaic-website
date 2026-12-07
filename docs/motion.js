@@ -1,3 +1,5 @@
+const compactHomepage = matchMedia(document.querySelector('#compact-layout')?.media || 'not all');
+
 (() => {
   const root = document.documentElement;
   if (!root.classList.contains('is-loading')) return;
@@ -9,7 +11,10 @@
     if (left) return;
     left = true;
     clearTimeout(window.openingFallback);
-    const short = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('view') === 'flow';
+    const short =
+      compactHomepage.matches ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      new URLSearchParams(location.search).get('view') === 'flow';
     root.classList.toggle('opening-short', short);
     root.classList.add('opening-exit');
     root.classList.remove('is-loading');
@@ -20,8 +25,9 @@
   };
   document.fonts.load('600 64px Fredoka').then(() => loader.classList.add('is-typed'));
   const fonts = Promise.all([document.fonts.load('600 64px Fredoka'), document.fonts.load('400 16px "Noto Sans SC"'), document.fonts.load('700 16px "Noto Sans SC"')]).then(() => document.fonts.ready);
+  const openingDuration = compactHomepage.matches ? 350 : 1100;
   const minimumOpening = new Promise((resolve) =>
-    setTimeout(resolve, Math.max(0, 1100 - (performance.now() - window.openingStarted))),
+    setTimeout(resolve, Math.max(0, openingDuration - (performance.now() - window.openingStarted))),
   );
   const ready = Promise.all([fonts, minimumOpening]);
   ready.then(window.leaveOpening).catch(() => {});
@@ -272,7 +278,11 @@
   }
 
   function configure() {
-    const motionEnabled = !preference.matches && !staticView && !root.classList.contains('continuous-scroll');
+    const motionEnabled =
+      !compactHomepage.matches &&
+      !preference.matches &&
+      !staticView &&
+      !root.classList.contains('continuous-scroll');
     root.classList.toggle('motion', motionEnabled);
     if (!motionEnabled) clearMotionStyles();
     measure();
@@ -307,6 +317,7 @@
   addEventListener('scroll', requestRender, { passive: true });
   addEventListener('resize', measure);
   preference.addEventListener('change', configure);
+  compactHomepage.addEventListener('change', configure);
   configure();
   document.fonts.ready.then(() => {
     measure();

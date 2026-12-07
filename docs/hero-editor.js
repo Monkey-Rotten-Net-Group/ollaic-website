@@ -81,7 +81,8 @@
   function transformFromCard() {
     const card = media.getBoundingClientRect();
     const modal = dialog.getBoundingClientRect();
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(plane).transform);
+    const transform = getComputedStyle(plane).transform;
+    const matrix = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform);
     const angle = Math.atan2(matrix.b, matrix.a) * (180 / Math.PI);
     const centerX = card.left + card.width / 2 - modal.left - modal.width / 2;
     const centerY = card.top + card.height / 2 - modal.top - modal.height / 2;

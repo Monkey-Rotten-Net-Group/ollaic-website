@@ -22,7 +22,7 @@
       html.is-loading .opening-loader { display: grid; position: fixed; inset: 0; z-index: 10000; place-items: center; background: #dfd5ee; color: #241b30; }
     </style>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#dfd5ee" />
     <meta
       name="description"
@@ -32,8 +32,14 @@
     <link rel="preload" as="font" href="assets/fonts/fredoka-600.ttf" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="hero-editor.css" />
-    <script src="motion.js" defer></script>
-    <script src="hero-editor.js" defer></script>
+    <link
+      id="compact-layout"
+      rel="stylesheet"
+      href="compact.css"
+      media="(max-width: 900px), (max-width: 1100px) and (pointer: coarse)"
+    />
+    <script src="motion.js?layout=compact" defer></script>
+    <script src="hero-editor.js?layout=compact" defer></script>
   </head>
   <body>
     <div class="opening-loader" role="status" aria-label="正在准备" tabindex="-1">

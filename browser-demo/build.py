@@ -103,7 +103,7 @@ def stage(maker, scratch, destination):
     original = html.read_text()
     updated, count = re.subn(
         r'<script type="module" crossorigin src="([^"]+)"></script>',
-        r'<script type="module">import { start } from "./boot.js"; start("\1");</script>',
+        r'<script type="module">import { start } from "./boot.js?layout=compact"; start("\1");</script>',
         original,
         count=1,
     )

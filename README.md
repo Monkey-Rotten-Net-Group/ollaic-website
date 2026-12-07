@@ -7,7 +7,8 @@ session. The download section also links to the standalone editor.
 
 The scroll sequence plays on the first downward pass. Reaching the download
 section or reversing direction returns the chapters to normal document flow
-while keeping the visible content anchored.
+while keeping the visible content anchored. Compact layouts use normal flow from
+the start and keep the live editor available inline and in a touch-sized dialog.
 
 ## Preview
 

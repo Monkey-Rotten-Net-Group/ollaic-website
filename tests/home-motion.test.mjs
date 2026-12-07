@@ -22,7 +22,7 @@ const flow = {
   footer: [7200, 300],
 };
 
-function homepage({ reduced = false } = {}) {
+function homepage({ reduced = false, compact = false } = {}) {
   const elements = new Map();
   const listeners = new Map();
   const frames = [];
@@ -104,12 +104,16 @@ function homepage({ reduced = false } = {}) {
       history.push({ top, behavior });
       this.scrollY = Math.max(0, top);
     },
-    matchMedia: () => ({ matches: reduced, addEventListener() {} }),
+    matchMedia: (query) => ({
+      matches: query === '(prefers-reduced-motion: reduce)' ? reduced : compact,
+      addEventListener() {},
+    }),
     addEventListener: (event, callback) => listeners.set(event, callback),
     requestAnimationFrame: (callback) => frames.push(callback),
   };
   // The browser global scrollTo accepts an unbound call.
   page.scrollTo = page.scrollTo.bind(page);
+  get('#compact-layout').media = '(max-width: 900px), (max-width: 1100px) and (pointer: coarse)';
   runInNewContext(source, page);
   return {
     get,
@@ -186,6 +190,17 @@ test('reduced motion leaves the normal-flow chapter layout untouched', () => {
   page.scroll(3200);
   page.scroll(3000);
   assert.deepEqual(page.get('.hero-plane').style, {});
+  assert.deepEqual(page.get('.flow-plane').style, {});
+  assert.equal(page.history.length, 0);
+});
+
+test('compact layouts keep normal document flow from the first scroll', () => {
+  const page = homepage({ compact: true });
+  page.scroll(350);
+  assert.equal(page.classes.has('motion'), false);
+  assert.equal(page.get('.hero-stage').getBoundingClientRect().top, -350);
+  page.scroll(1900);
+  assert.equal(page.get('#scenes').getBoundingClientRect().top, 100);
   assert.deepEqual(page.get('.flow-plane').style, {});
   assert.equal(page.history.length, 0);
 });
