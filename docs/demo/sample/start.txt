@@ -1,0 +1,6 @@
+; 章节: 夏川站台
+; 大纲: 末班车到站前，凛等一个回答。
+changeBg:station.png -next;
+凛:末班车马上就到了。你跟我一起走吗？;
+站台的广播响了一遍，列车正从弯道驶来。;
+choose:跟她上车:train.txt|留在站台:goodbye.txt;

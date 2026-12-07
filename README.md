@@ -1,24 +1,40 @@
 # Ollaic website
 
-Desktop website prototype for Ollaic, deployed to GitHub Pages via `/docs` on `main`.
+The Ollaic website is served from `docs/` by GitHub Pages. The landing hero
+loads the live editor in its angled window as soon as the homepage opens.
+Double-click expands that frame into a dialog and closing it retains the editor
+session. The download section also links to the standalone editor.
 
-Live site: https://monkey-rotten-net-group.github.io/ollaic-website/
+## Preview
 
-## Architecture
-
-Static HTML, CSS, and vanilla JavaScript without runtime frameworks or build dependencies.
-- `docs/index.html`: Interactive desktop prototype baseline (~1440 × 900)
-- `docs/style.css`: Typography, layout, and reduced-motion styling
-- `docs/motion.js`: Runtime-measured native scroll progression and spatial choreography
-- `docs/assets/`: Disclosed prototype interface captures and locally bundled web fonts
-
-Local preview:
 ```sh
-python3 -m http.server --directory docs 8080
+python3 -m http.server --bind 127.0.0.1 --directory docs 8791
 ```
 
-## Product positioning and truth
+Open [the homepage](http://127.0.0.1:8791/) or [the example project](http://127.0.0.1:8791/demo/#/editor/ollaic-example).
 
-- Ollaic is a desktop visual novel editor based on WebGAL. It does not replace the WebGAL runtime engine.
-- Official releases: only verified v0.2.0 packages are linked.
-- Asset and font provenance: see [ASSET-SOURCES.md](ASSET-SOURCES.md).
+The example is stored in IndexedDB. The browser hosts the same scene parser and
+serializer compiled to WebAssembly, and the WebGAL engine uses the same preview
+messages as the desktop editor. The desktop front-end build retains its routes,
+components, and controls. Hosted AI calls and OS-specific capabilities still
+require desktop services. The static site does not request or retain API keys.
+
+## Refresh the demo
+
+Install the desktop checkout's locked JS dependencies and its WebGAL runtime
+using the Maker repository instructions. Then run from this repository:
+
+```sh
+rustup target add wasm32-unknown-unknown
+python3 browser-demo/build.py /path/to/Ollaic_GaLaGame-Maker
+```
+
+The build takes the frontend and Rust source directly from the supplied checkout,
+including local changes. It replaces the generated `docs/demo/` directory and
+records the checkout revision, working-tree status, and WebGAL version in
+`docs/demo/build.json`. The generated directory is part of the Pages publication
+because the site is served directly from `docs/`.
+
+Use the same build and the example project when refreshing the current application
+screenshots. Capture the dialogue editor, workflow view, project memory page, and
+expanded WebGAL preview. Review changes against [the asset sources](ASSET-SOURCES.md).

@@ -31,7 +31,9 @@
     <title>Ollaic · 可视小说，从编辑到运行</title>
     <link rel="preload" as="font" href="assets/fonts/fredoka-600.ttf" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="hero-editor.css" />
     <script src="motion.js" defer></script>
+    <script src="hero-editor.js" defer></script>
   </head>
   <body>
     <div class="opening-loader" role="status" aria-label="正在准备" tabindex="-1">
@@ -51,7 +53,6 @@
         <div class="hero-stage pinned">
           <div class="hero-grid" aria-hidden="true"></div>
           <div class="hero-kicker">面向 WebGAL 的桌面可视小说编辑器</div>
-          <p class="hero-material-note">画面为开发期界面原型<br />非 v0.2.0 实机</p>
           <div class="hero-wordmark" aria-hidden="true">Ollaic</div>
           <div class="hero-copy">
             <h1 id="hero-title">编排叙事。<br />看见场景。</h1>
@@ -64,16 +65,41 @@
           <figure class="hero-plane">
             <div class="plane-edge" aria-hidden="true"></div>
             <div class="plane-caption">
-              <span>开发期界面原型 · 非 v0.2.0 实机</span>
+              <span>Ollaic 网页编辑器</span>
+              <button
+                class="hero-editor-expand"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="hero-editor"
+              >
+                展开编辑器 <span aria-hidden="true">↗</span>
+              </button>
             </div>
             <div class="hero-media">
-              <img
-                src="assets/stage-study.png"
-                width="2316"
-                height="1299"
-                alt="Ollaic 内部场景工作台原型：场景画面、对白编排与场景分镜。"
-                fetchpriority="high"
-              />
+              <dialog class="hero-editor" id="hero-editor" aria-label="Ollaic 网页编辑器" open>
+                <header class="hero-editor-bar">
+                  <strong>Ollaic 网页编辑器</strong>
+                  <button
+                    class="hero-editor-close"
+                    type="button"
+                    aria-label="关闭浮动编辑器"
+                    autofocus
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </header>
+                <div class="hero-editor-body">
+                  <iframe
+                    title="Ollaic 编辑器"
+                    src="demo/#/editor/ollaic-example"
+                    allow="autoplay; clipboard-read; clipboard-write"
+                  ></iframe>
+                  <div class="hero-editor-status">
+                    <p role="status">正在打开编辑器…</p>
+                    <a href="demo/#/editor/ollaic-example" hidden>在独立页面打开 ↗</a>
+                  </div>
+                </div>
+              </dialog>
             </div>
           </figure>
         </div>
@@ -126,25 +152,24 @@
                 src="assets/scene-plate.png"
                 width="1650"
                 height="650"
-                alt="内部原型中的站台场景插画：黄昏、列车站台与两个人物。"
+                alt="末班车示例项目的黄昏站台插画。"
               />
               <div class="scene-shade" aria-hidden="true"></div>
               <h2 id="scene-title">让场景<br />进入叙事。</h2>
               <div class="scene-description">
                 <p>角色、背景、对白。<br />在场景里组织它们，<br />在预览里查看演出。</p>
-                <span>画面来自内部界面原型，非 v0.2.0 实机</span>
+                <span>画面来自「末班车」示例工程</span>
               </div>
               <figure class="inspector-plane">
-                <figcaption>同一场景的编辑侧面</figcaption>
+                <figcaption>对白指令编辑</figcaption>
                 <div class="inspector-crop">
                   <img
                     src="assets/editor-study.png"
                     width="1440"
-                    height="1000"
-                    alt="内部原型的对白属性、当前背景及配音设置。"
+                    height="900"
+                    alt="当前 Ollaic 编辑器的对白指令面板，显示角色名、对话内容和语音设置。"
                   />
                 </div>
-                <span class="small-source">开发期界面原型</span>
               </figure>
               <div class="scene-word" aria-hidden="true">场景</div>
             </div>
@@ -166,7 +191,7 @@
                     src="assets/production-flow.png"
                     width="1440"
                     height="900"
-                    alt="生产流开发期演示：故事规划、世界观设定、章节大纲、角色设计，以及对白创作和场景编排。"
+                    alt="当前 Ollaic 的工作流页面，显示创作提示词、企划、世界观、章节大纲和角色设计。"
                   />
                 </div>
               </figure>
@@ -175,15 +200,14 @@
                 <div>
                   <img
                     src="assets/app-memory.png"
-                    width="394"
-                    height="780"
-                    alt="开发期项目记忆与编辑 Agent 侧栏。"
+                    width="1440"
+                    height="900"
+                    alt="当前 Ollaic 的项目记忆页面，显示示例世界观和写作风格。"
                   />
                 </div>
               </figure>
               <div class="production-description">
                 <p>让 Agent 参与制作，结合项目记忆推进流程。<br />检查草稿，再继续编辑。</p>
-                <span>生产流与记忆画面均为开发期演示，非 v0.2.0 实机</span>
               </div>
             </div>
           </section>
@@ -200,10 +224,10 @@
                     src="assets/app-agent.png"
                     width="1440"
                     height="900"
-                    alt="Ollaic 开发期大预览界面，显示 WebGAL 预览与编辑 Agent 侧栏。"
+                    alt="当前 Ollaic 的大预览界面，显示站台演出和编辑 Agent 侧栏。"
                   />
                 </div>
-                <figcaption>实时预览 · 开发期演示，非 v0.2.0 实机</figcaption>
+                <figcaption>WebGAL 实时预览 · 当前开发版前端</figcaption>
               </figure>
               <h2 class="playback-heading" id="playback-title"><span>预</span><span>览</span></h2>
               <svg class="export-path" viewBox="0 0 1440 900" fill="none" aria-hidden="true">
@@ -229,6 +253,7 @@
               href="https://github.com/Monkey-Rotten-Net-Group/Ollaic_GaLaGame-Maker/releases/tag/v0.2.0"
               >v0.2.0 · 查看发布说明 ↗</a
             >
+            <a class="release-link" href="demo/#/editor/ollaic-example">网页试用 ↗</a>
           </div>
           <span class="download-arrow" aria-hidden="true">↙</span>
         </div>

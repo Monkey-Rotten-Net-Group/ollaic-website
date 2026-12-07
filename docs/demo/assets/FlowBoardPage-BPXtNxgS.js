@@ -1,0 +1,1 @@
+import{a as s,b as t,j as o,N as n}from"./index-Cd-bl0vQ.js";function m(){const{projectId:a}=s(),[r]=t(),e=new URLSearchParams(r);return e.delete("agent"),e.set("view","workflow"),o.jsx(n,{replace:!0,to:a?`/editor/${a}?${e}`:"/"})}export{m as FlowBoardPage};

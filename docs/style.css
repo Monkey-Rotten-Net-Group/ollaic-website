@@ -250,21 +250,10 @@ h3 {
   line-height: 1.5;
   letter-spacing: 0.02em;
 }
-.hero-plane img {
-  width: 100%;
-}
 .hero-media {
   aspect-ratio: 2316 / 1160;
   overflow: hidden;
   background: #222a2c;
-}
-.hero-material-note {
-  position: absolute;
-  right: var(--gutter);
-  top: 118px;
-  font-size: 10px;
-  line-height: 1.65;
-  z-index: 5;
 }
 .hero-overview {
   position: absolute;
@@ -475,13 +464,8 @@ h3 {
   position: absolute;
   width: 1440px;
   max-width: none;
-  left: -1110px;
-  top: -322px;
-}
-.small-source {
-  display: block;
-  padding: 12px 18px;
-  font-size: 10px;
+  left: -744px;
+  top: -84px;
 }
 .scene-word {
   position: absolute;
@@ -619,7 +603,6 @@ h3 {
 }
 .flow-crop img {
   width: 100%;
-  transform: translateY(-12%);
 }
 .memory-plane {
   position: absolute;
@@ -640,12 +623,16 @@ h3 {
   font-size: 12px;
 }
 .memory-plane > div {
-  height: 145px;
+  position: relative;
+  height: 168px;
   overflow: hidden;
 }
 .memory-plane img {
-  width: 100%;
-  transform: translateY(-80%);
+  position: absolute;
+  left: -119px;
+  top: -43px;
+  width: 720px;
+  max-width: none;
 }
 .production-description {
   position: absolute;
@@ -655,12 +642,6 @@ h3 {
 }
 .production-description p {
   font-size: 14px;
-}
-.production-description > span {
-  display: block;
-  font-size: 10px;
-  margin-top: 18px;
-  color: #eee3ff;
 }
 .playback-stage {
   position: relative;
@@ -798,6 +779,9 @@ h3 {
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 6px;
+}
+.release-link + .release-link {
+  margin-top: 14px;
 }
 .download-arrow {
   position: absolute;

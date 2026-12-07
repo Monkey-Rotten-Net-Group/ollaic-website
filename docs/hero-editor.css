@@ -1,0 +1,156 @@
+.hero-media {
+  position: relative;
+}
+
+.hero-editor-expand,
+.hero-editor-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero-plane .plane-caption {
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.hero-editor-expand {
+  flex: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.hero-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.hero-editor[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.hero-editor:modal {
+  position: fixed;
+  width: min(1440px, calc(100vw - 48px));
+  height: min(900px, calc(100dvh - 48px));
+  margin: auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-radius: 14px;
+  box-shadow: 0 24px 90px #180f2b70;
+}
+
+.hero-editor:modal::backdrop {
+  background: #1a122c99;
+  animation: hero-editor-backdrop 360ms ease both;
+}
+
+.hero-editor[data-closing]::backdrop {
+  animation: hero-editor-backdrop-out 280ms ease both;
+}
+
+@keyframes hero-editor-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-editor-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+html.hero-editor-modal-open {
+  overflow: hidden;
+}
+
+.hero-editor-bar {
+  display: none;
+}
+
+.hero-editor:modal .hero-editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 10px 0 17px;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+  background: var(--lavender);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.hero-editor-close {
+  display: grid;
+  min-width: 38px;
+  min-height: 38px;
+  place-items: center;
+  border-radius: 7px;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.hero-editor-close:hover {
+  background: #241b3014;
+}
+
+.hero-editor-body {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hero-editor iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.hero-editor-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  padding: 18px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.hero-editor-status a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.hero-editor-status[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .hero-editor:modal {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-editor:modal::backdrop {
+    animation: none;
+  }
+}

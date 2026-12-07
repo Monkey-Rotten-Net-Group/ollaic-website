@@ -1,0 +1,8 @@
+import{c}from"./index-Cd-bl0vQ.js";import{j as o}from"./utils-CyPIYHzu.js";/**
+ * @license lucide-react v0.487.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const s=[["path",{d:"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",key:"1a8usu"}],["path",{d:"m15 5 4 4",key:"1mk7zo"}]],l=c("pencil",s),u={world:"世界观",character:"人物约束",plot:"剧情事实",style:"写作风格",preference:"创作偏好",constraint:"创作约束"};function i(e){return e?e.entries?e.entries:[["worldSetting","world"],["writingStyle","style"],["userPreferences","preference"]].flatMap(([t,n])=>e[t].trim()?[{id:`legacy-${t}`,category:n,content:e[t],enabled:!0,source:"user",createdAt:e.updatedAt,updatedAt:e.updatedAt}]:[]):[]}function y(e,r,t,n="user"){return o("add_project_memory_entry",{projectPath:e,category:r,content:t,source:n})}function f(e,r,t,n="user",a){return o("update_project_memory_entry",{projectPath:e,id:r,patch:t,source:n,expectedUpdatedAt:a})}function _(e,r,t){return o("delete_project_memory_entry",{projectPath:e,id:r,expectedUpdatedAt:t})}function m(){return{worldSetting:"",writingStyle:"",userPreferences:"",updatedAt:new Date().toISOString()}}async function M(e){return o("read_project_memory",{projectPath:e})}async function j(e,r){return o("save_project_memory",{projectPath:e,memory:r})}function g(e){if(!e)return"";const r=i(e).filter(t=>t.enabled).map(t=>`[${t.id}] ${u[t.category]}：${t.content}`);return r.length>0?`【项目记忆】
+${r.join(`
+`)}`:""}export{u as M,l as P,y as a,g as b,_ as d,m as e,i as m,M as r,j as s,f as u};

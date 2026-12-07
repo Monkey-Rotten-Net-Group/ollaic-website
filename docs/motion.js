@@ -19,9 +19,11 @@
     setTimeout(() => { root.classList.remove('opening-exit', 'opening-short'); loader.hidden = true; }, short ? 150 : 1100);
   };
   document.fonts.load('600 64px Fredoka').then(() => loader.classList.add('is-typed'));
-  const image = document.querySelector('img[src="assets/stage-study.png"]');
   const fonts = Promise.all([document.fonts.load('600 64px Fredoka'), document.fonts.load('400 16px "Noto Sans SC"'), document.fonts.load('700 16px "Noto Sans SC"')]).then(() => document.fonts.ready);
-  const ready = Promise.all([fonts, image.decode(), new Promise((resolve) => setTimeout(resolve, Math.max(0, 1100 - (performance.now() - window.openingStarted))))]);
+  const minimumOpening = new Promise((resolve) =>
+    setTimeout(resolve, Math.max(0, 1100 - (performance.now() - window.openingStarted))),
+  );
+  const ready = Promise.all([fonts, minimumOpening]);
   ready.then(window.leaveOpening).catch(() => {});
   if (performance.now() - window.openingStarted >= 5000) window.leaveOpening();
 })();
@@ -49,8 +51,18 @@
     playback: 0.72,
     export: 0.93,
   };
+  // Each finished chapter has a readable still before its outgoing transition.
+  const storyStills = [
+    { end: 0.25, progress: 0.15 },
+    { end: 0.41, progress: 0.35 },
+    { end: 0.7, progress: 0.6 },
+    { end: 0.87, progress: 0.81 },
+    { end: 1, progress: 0.94 },
+  ];
   let scheduled = false;
   let geometry;
+  let furthestHero = 0;
+  let furthestStory = 0;
 
   function style(selector, properties) {
     if (!nodes.has(selector)) nodes.set(selector, select(selector));
@@ -116,10 +128,23 @@
 
   function render() {
     scheduled = false;
-    const hProgress = clamp((scrollY - geometry.heroTop) / geometry.heroDistance);
-    const p = clamp((scrollY - geometry.storyTop) / geometry.storyDistance);
+    const heroPosition = clamp((scrollY - geometry.heroTop) / geometry.heroDistance);
+    const storyPosition = clamp((scrollY - geometry.storyTop) / geometry.storyDistance);
+    if (preference.matches || staticView) {
+      updateHeader(storyPosition);
+      return;
+    }
+
+    // Keep the original landing pose on return, including its editor and download link.
+    const hProgress = heroPosition < furthestHero ? 0 : heroPosition;
+    let p = storyPosition;
+    if (storyPosition < furthestStory) {
+      const still = storyStills.find(({ end }) => storyPosition < end);
+      p = furthestStory >= still.end ? still.progress : furthestStory;
+    }
+    furthestHero = Math.max(furthestHero, heroPosition);
+    furthestStory = Math.max(furthestStory, storyPosition);
     updateHeader(p);
-    if (preference.matches || staticView) return;
 
     const h = smooth(hProgress);
     style('.hero-wordmark', {
