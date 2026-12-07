@@ -4,51 +4,121 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../docs/motion.js', import.meta.url), 'utf8');
+const viewport = 1000;
 const storyTop = 1800;
 const storyDistance = 6800;
+const animatedDownloadTop = storyTop + storyDistance + viewport;
+const flow = {
+  '#hero': [0, 1000],
+  '.hero-stage': [0, 1000],
+  '#journey': [1000, 5000],
+  '#structure': [1000, 1000],
+  '#scenes': [2000, 1000],
+  '#production': [3000, 1000],
+  '#playback': [4000, 2000],
+  '.export-copy': [5350, 300],
+  '#download': [6000, 1200],
+  '#linux': [6500, 180],
+  footer: [7200, 300],
+};
 
-function homepage({ reduced = false, search = '' } = {}) {
+function homepage({ reduced = false } = {}) {
   const elements = new Map();
   const listeners = new Map();
   const frames = [];
   const classes = new Set();
-  const get = (selector) => {
+  const history = [];
+
+  function layout(selector) {
+    if (!classes.has('motion')) return flow[selector] ?? [0, 0];
+    if (selector === '#hero') return [0, storyTop];
+    if (selector === '.hero-stage') {
+      return [Math.max(0, Math.min(page.scrollY, storyTop - viewport)), viewport];
+    }
+    if (selector === '#journey') return [storyTop, storyDistance + viewport];
+    if (['#structure', '#scenes', '#production', '#playback', '.export-copy'].includes(selector)) {
+      const stickyTop = Math.max(storyTop, Math.min(page.scrollY, storyTop + storyDistance));
+      return selector === '.export-copy' ? [stickyTop + 230, 300] : [stickyTop, viewport];
+    }
+    if (selector === '#download') return [animatedDownloadTop, 1200];
+    if (selector === '#linux') return [animatedDownloadTop + 500, 180];
+    if (selector === 'footer') return [animatedDownloadTop + 1200, 300];
+    return [0, 0];
+  }
+
+  function get(selector) {
     if (!elements.has(selector)) {
-      const box = { top: 10, bottom: 11, style: {}, dataset: {} };
-      box.getBoundingClientRect = () => box;
-      elements.set(selector, box);
+      elements.set(selector, {
+        id: selector.startsWith('#') ? selector.slice(1) : selector,
+        style: {},
+        dataset: {},
+        get offsetTop() {
+          return layout(selector)[0];
+        },
+        get offsetHeight() {
+          return layout(selector)[1];
+        },
+        getBoundingClientRect() {
+          const top = this.offsetTop - page.scrollY;
+          return { top, bottom: top + this.offsetHeight };
+        },
+        removeAttribute(name) {
+          if (name === 'style') Object.keys(this.style).forEach((key) => delete this.style[key]);
+        },
+      });
     }
     return elements.get(selector);
-  };
+  }
+
   const page = {
     document: {
       documentElement: {
         classList: {
+          add: (name) => classes.add(name),
+          remove: (name) => classes.delete(name),
           contains: (name) => classes.has(name),
           toggle: (name, enabled) => (enabled ? classes.add(name) : classes.delete(name)),
         },
       },
       querySelector: get,
-      querySelectorAll: () => [],
+      querySelectorAll: (selector) =>
+        selector === 'a[href^="#"]'
+          ? []
+          : [
+              '#hero',
+              '#structure',
+              '#scenes',
+              '#production',
+              '#playback',
+              '#download',
+              '#linux',
+              'footer',
+            ].map(get),
       fonts: { ready: Promise.resolve() },
     },
-    location: { search, hash: '' },
+    location: { search: '', hash: '' },
     URLSearchParams,
     scrollY: 0,
-    innerHeight: 1000,
+    innerHeight: viewport,
+    scrollTo({ top, behavior }) {
+      history.push({ top, behavior });
+      this.scrollY = Math.max(0, top);
+    },
     matchMedia: () => ({ matches: reduced, addEventListener() {} }),
     addEventListener: (event, callback) => listeners.set(event, callback),
     requestAnimationFrame: (callback) => frames.push(callback),
   };
-  Object.assign(get('#hero'), { offsetTop: 0, offsetHeight: storyTop });
-  Object.assign(get('#journey'), { offsetTop: storyTop, offsetHeight: storyDistance + 1000 });
+  // The browser global scrollTo accepts an unbound call.
+  page.scrollTo = page.scrollTo.bind(page);
   runInNewContext(source, page);
   return {
     get,
+    classes,
+    history,
     scroll(y) {
       page.scrollY = y;
       listeners.get('scroll')();
-      frames.splice(0).forEach((callback) => callback());
+      while (frames.length) frames.shift()();
     },
     story(progress) {
       this.scroll(storyTop + storyDistance * progress);
@@ -56,65 +126,66 @@ function homepage({ reduced = false, search = '' } = {}) {
   };
 }
 
-test('the hero returns to its original pose without reversing or replaying its motion', () => {
+test('the first downward pass animates and the first return restores the hero in normal flow', () => {
   const page = homepage();
   const plane = page.get('.hero-plane').style;
   page.scroll(0);
   const initial = plane.transform;
   page.scroll(400);
   assert.notEqual(plane.transform, initial);
-  page.scroll(800);
-  assert.notEqual(plane.transform, initial);
   page.scroll(600);
-  assert.equal(plane.transform, initial);
-  page.scroll(300);
-  assert.equal(plane.transform, initial);
-  page.scroll(450);
-  assert.equal(plane.transform, initial);
-  assert.equal(page.get('.hero-copy').style.visibility, 'visible');
+  assert.equal(page.classes.has('motion'), true);
+
+  page.scroll(500);
+  assert.equal(page.classes.has('motion'), false);
+  assert.deepEqual(plane, {});
+  assert.deepEqual(page.history, [{ top: 0, behavior: 'instant' }]);
+
+  page.scroll(200);
+  assert.equal(page.get('.hero-stage').getBoundingClientRect().top, -200);
+  page.scroll(100);
+  assert.equal(page.get('.hero-stage').getBoundingClientRect().top, -100);
+  assert.deepEqual(plane, {});
 });
 
-test('finished chapters show fixed and distinct poses when revisited', () => {
+test('finishing the sequence preserves the download position and chapters scroll in both directions', () => {
   const page = homepage();
-  const header = page.get('.site-header').dataset;
-  page.story(1);
-  const curtain = page.get('.release-curtain').style.clipPath;
-
   page.story(0.98);
-  assert.equal(header.mode, 'export');
-  assert.notEqual(page.get('.release-curtain').style.clipPath, curtain);
-  assert.equal(page.get('.export-type').style.clipPath, 'inset(0% 0 0 0)');
-  page.story(0.78);
-  assert.equal(header.mode, 'preview');
-  const preview = page.get('.preview-crop img').style.transform;
-  page.story(0.73);
-  assert.equal(page.get('.preview-crop img').style.transform, preview);
-  page.story(0.58);
-  assert.equal(header.mode, 'production');
-  page.story(0.34);
-  assert.equal(header.mode, 'scene');
-  page.story(0.12);
-  assert.equal(header.mode, 'grid');
-  assert.equal(String(page.get('.path-chosen').style.strokeDashoffset), '0');
+  assert.equal(page.classes.has('motion'), true);
+  page.scroll(animatedDownloadTop + 150);
+
+  assert.equal(page.classes.has('motion'), false);
+  assert.equal(page.get('#download').getBoundingClientRect().top, -150);
+  assert.deepEqual(page.get('.release-curtain').style, {});
+
+  const boundary = page.get('#production').offsetTop;
+  page.scroll(boundary - 420);
+  const before = page.get('#production').getBoundingClientRect().top;
+  page.scroll(boundary - 500);
+  assert.equal(page.get('#production').getBoundingClientRect().top - before, 80);
+  assert.equal(page.get('#scenes').getBoundingClientRect().bottom, 500);
+  page.scroll(boundary - 460);
+  assert.equal(page.get('#production').getBoundingClientRect().top - before, 40);
+  assert.equal(page.history.length, 1);
 });
 
-test('a chapter still in progress holds its current pose until new ground is reached', () => {
+test('reversing mid-sequence preserves the current chapter and stops altering its styles', () => {
   const page = homepage();
-  const flow = page.get('.flow-plane').style;
   page.story(0.54);
-  const held = flow.transform;
-  page.story(0.5);
-  assert.equal(flow.transform, held);
+  assert.ok(page.get('.flow-plane').style.transform);
   page.story(0.53);
-  assert.equal(flow.transform, held);
-  page.story(0.56);
-  assert.notEqual(flow.transform, held);
+  assert.deepEqual(page.get('.flow-plane').style, {});
+  assert.equal(page.get('#production').getBoundingClientRect().top, 0);
+  page.scroll(page.get('#production').offsetTop - 100);
+  assert.equal(page.get('#production').getBoundingClientRect().top, 100);
+  assert.deepEqual(page.get('.flow-plane').style, {});
 });
 
 test('reduced motion leaves the normal-flow chapter layout untouched', () => {
   const page = homepage({ reduced: true });
-  page.story(0.72);
-  page.story(0.47);
+  page.scroll(3200);
+  page.scroll(3000);
   assert.deepEqual(page.get('.hero-plane').style, {});
   assert.deepEqual(page.get('.flow-plane').style, {});
+  assert.equal(page.history.length, 0);
 });

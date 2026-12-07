@@ -35,7 +35,9 @@
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const select = (selector) => document.querySelector(selector);
   const hero = select('#hero');
+  const heroStage = select('.hero-stage');
   const story = select('#journey');
+  const download = select('#download');
   const header = select('.site-header');
   const clamp = (value) => Math.min(1, Math.max(0, value));
   const range = (value, start, end) => clamp((value - start) / (end - start));
@@ -51,18 +53,18 @@
     playback: 0.72,
     export: 0.93,
   };
-  // Each finished chapter has a readable still before its outgoing transition.
-  const storyStills = [
-    { end: 0.25, progress: 0.15 },
-    { end: 0.41, progress: 0.35 },
-    { end: 0.7, progress: 0.6 },
-    { end: 0.87, progress: 0.81 },
-    { end: 1, progress: 0.94 },
+  const storyChapters = [
+    { start: 0.945, mode: 'release', selector: '.export-copy' },
+    { start: 0.87, mode: 'export', selector: '.export-copy' },
+    { start: 0.7, mode: 'preview', selector: '#playback' },
+    { start: 0.41, mode: 'production', selector: '#production' },
+    { start: 0.25, mode: 'scene', selector: '#scenes' },
+    { start: 0, mode: 'grid', selector: '#structure' },
   ];
+  const chapterAt = (progress) => storyChapters.find(({ start }) => progress >= start);
   let scheduled = false;
   let geometry;
-  let furthestHero = 0;
-  let furthestStory = 0;
+  let furthestScroll = 0;
 
   function style(selector, properties) {
     if (!nodes.has(selector)) nodes.set(selector, select(selector));
@@ -106,18 +108,7 @@
         }[active?.id] || 'hero';
     } else if (scrollY < geometry.storyTop) mode = 'hero';
     else if (scrollY < story.offsetTop + story.offsetHeight) {
-      mode =
-        p < 0.25
-          ? 'grid'
-          : p < 0.41
-            ? 'scene'
-            : p < 0.7
-              ? 'production'
-              : p < 0.87
-                ? 'preview'
-                : p < 0.945
-                  ? 'export'
-                  : 'release';
+      mode = chapterAt(p).mode;
     } else {
       const linux = select('#linux').getBoundingClientRect();
       const footer = select('footer').getBoundingClientRect();
@@ -126,24 +117,45 @@
     header.dataset.mode = mode;
   }
 
+  function clearMotionStyles() {
+    nodes.forEach((node) => node.removeAttribute('style'));
+  }
+
+  function switchToContinuousScroll(anchor) {
+    const previousTop = anchor.getBoundingClientRect().top;
+    root.classList.add('continuous-scroll');
+    root.classList.remove('motion');
+    clearMotionStyles();
+    // Pinning changes document height. Keep the visible content at its screen position.
+    scrollTo({ top: scrollY + anchor.getBoundingClientRect().top - previousTop, behavior: 'instant' });
+    measure();
+    updateHeader(0);
+  }
+
   function render() {
     scheduled = false;
-    const heroPosition = clamp((scrollY - geometry.heroTop) / geometry.heroDistance);
-    const storyPosition = clamp((scrollY - geometry.storyTop) / geometry.storyDistance);
-    if (preference.matches || staticView) {
-      updateHeader(storyPosition);
+    if (!root.classList.contains('motion')) {
+      updateHeader(0);
       return;
     }
 
-    // Keep the original landing pose on return, including its editor and download link.
-    const hProgress = heroPosition < furthestHero ? 0 : heroPosition;
-    let p = storyPosition;
-    if (storyPosition < furthestStory) {
-      const still = storyStills.find(({ end }) => storyPosition < end);
-      p = furthestStory >= still.end ? still.progress : furthestStory;
+    const position = Math.max(0, scrollY);
+    const storyPosition = clamp((position - geometry.storyTop) / geometry.storyDistance);
+    const atDownload = download.getBoundingClientRect().top <= 0;
+    if (atDownload || position < furthestScroll - 1) {
+      let anchor = heroStage;
+      if (atDownload || storyPosition === 1) {
+        anchor = download;
+      } else if (position >= geometry.storyTop) {
+        anchor = select(chapterAt(storyPosition).selector);
+      }
+      switchToContinuousScroll(anchor);
+      return;
     }
-    furthestHero = Math.max(furthestHero, heroPosition);
-    furthestStory = Math.max(furthestStory, storyPosition);
+
+    furthestScroll = Math.max(furthestScroll, position);
+    const hProgress = clamp((furthestScroll - geometry.heroTop) / geometry.heroDistance);
+    const p = clamp((furthestScroll - geometry.storyTop) / geometry.storyDistance);
     updateHeader(p);
 
     const h = smooth(hProgress);
@@ -260,8 +272,9 @@
   }
 
   function configure() {
-    root.classList.toggle('motion', !preference.matches && !staticView);
-    if (preference.matches || staticView) nodes.forEach((node) => node.removeAttribute('style'));
+    const motionEnabled = !preference.matches && !staticView && !root.classList.contains('continuous-scroll');
+    root.classList.toggle('motion', motionEnabled);
+    if (!motionEnabled) clearMotionStyles();
     measure();
   }
 

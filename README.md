@@ -5,6 +5,10 @@ loads the live editor in its angled window as soon as the homepage opens.
 Double-click expands that frame into a dialog and closing it retains the editor
 session. The download section also links to the standalone editor.
 
+The scroll sequence plays on the first downward pass. Reaching the download
+section or reversing direction returns the chapters to normal document flow
+while keeping the visible content anchored.
+
 ## Preview
 
 ```sh

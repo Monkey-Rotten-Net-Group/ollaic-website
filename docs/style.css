@@ -978,17 +978,20 @@ footer {
     translate: 0 0;
   }
 }
-html:not(.motion) .hero {
+html:not(.motion, .continuous-scroll) .hero {
   height: 1000px;
 }
-html:not(.motion) .hero-stage {
+html:not(.motion, .continuous-scroll) .hero-stage {
   height: 1000px;
 }
-html:not(.motion) .hero-copy {
+html:not(.motion, .continuous-scroll) .hero-copy {
   top: 530px;
 }
-html:not(.motion) .hero-plane {
+html:not(.motion, .continuous-scroll) .hero-plane {
   top: 430px;
+}
+.continuous-scroll .hero-stage {
+  min-height: 0;
 }
 html:not(.motion) .scene-seed {
   display: none;
